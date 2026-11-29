@@ -255,3 +255,11 @@ td .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-si
 .pagamento-oppure::before, .pagamento-oppure::after { content: ""; flex: 1; border-top: 1px solid var(--bordo); }
 .pagamento-contanti { margin: 0; font-size: 16px; }
 @media (min-width: 640px) { .pagamento { margin: 28px 0; padding: 24px; } .copia { width: auto; justify-self: start; padding: 10px 18px; } }
+
+.faccia { display: flex; justify-content: center; margin: 8px 0 18px; }
+.faccia img {
+  width: clamp(150px, 45vw, 200px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%;
+  border: 5px solid #fff; box-shadow: 0 0 0 3px var(--rosso), 0 12px 28px rgba(90,24,29,.25);
+  animation: salta 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .faccia img { animation: none; } }
