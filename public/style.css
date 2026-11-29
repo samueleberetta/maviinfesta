@@ -321,3 +321,4 @@ td .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-si
 .porta textarea { min-height: 80px; font-size: 16px; background: #fff; }
 .azioni-porta { display: flex; gap: 8px; }
 .salva-porta { width: auto; margin: 0; padding: 10px 18px; font-size: 15px; }
+.contatori b { white-space: nowrap; font-size: clamp(19px, 5.6vw, 24px); }
