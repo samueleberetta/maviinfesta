@@ -78,8 +78,8 @@
 
       <label id="lbl-pref">Hai preferenze su cosa portare o cucinare?</label>
       <div class="scelte" role="radiogroup" aria-labelledby="lbl-pref">
-        <label class="scelta"><input type="radio" name="haPreferenza" value="no" checked><span>No, decide la Commissione</span></label>
-        <label class="scelta"><input type="radio" name="haPreferenza" value="si"><span>Sì</span></label>
+        <label class="scelta"><input type="radio" name="haPreferenza" value="no" required><span>No, decide la Commissione</span></label>
+        <label class="scelta"><input type="radio" name="haPreferenza" value="si" required><span>Sì</span></label>
       </div>
 
       <div id="box-pref" class="nascosto">
@@ -131,6 +131,7 @@
     var haPreferenza = form.haPreferenza.value === 'si';
     var preferenza = pref.value.trim();
     if (nome.length < 2) { errore('La Commissione necessita del tuo nome.'); form.nome.focus(); return; }
+    if (!form.haPreferenza.value) { errore('Dicci se hai preferenze su cosa portare: scegli Sì o No.'); return; }
     if (haPreferenza && !preferenza) { errore('Hai detto di sì: scrivi cosa vorresti portare.'); pref.focus(); return; }
     if (!document.getElementById('accetto').checked) { errore('Per partecipare occorre accettare il regolamento.'); return; }
 
