@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eventi di Marta</title>
+<title>Pranzetto di Natale</title>
 <meta name="theme-color" content="#5a181d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,9 +21,21 @@
       <span class="natale">DI NATALE</span>
       <div class="edizione">VI edizione · 19 dicembre</div>
     </header>
-    <a class="bottone" href="/pranzodinatale">Leggi la convocazione e iscriviti</a>
+    <section class="countdown" aria-labelledby="cd-titolo">
+      <p class="cd-titolo" id="cd-titolo">⏳ Affrettati!<span>Le adesioni chiudono tra</span></p>
+      <div class="cd-numeri" id="countdown" data-scadenza="2026-12-04T23:59:00+01:00">
+        <div><span id="cd-g">--</span><small>giorni</small></div>
+        <div><span id="cd-h">--</span><small>ore</small></div>
+        <div><span id="cd-m">--</span><small>minuti</small></div>
+        <div><span id="cd-s">--</span><small>secondi</small></div>
+      </div>
+      <p class="cd-sotto" id="cd-sotto">Scadenza: venerdì 4 dicembre, ore 23:59</p>
+      <a class="bottone cd-vai" href="/pranzodinatale#modulo">Iscriviti ora</a>
+    </section>
+    <a class="bottone secondario" href="/pranzodinatale">Leggi la convocazione</a>
   </article>
 </main>
 <script src="/neve.js"></script>
+<script src="/countdown.js"></script>
 </body>
 </html>
