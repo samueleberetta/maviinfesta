@@ -145,8 +145,7 @@
       });
       var data = await r.json().catch(function () { return {}; });
       if (!r.ok) throw new Error(data.error || 'Errore');
-      try { localStorage.setItem('pdn6-nome', nome); } catch (_) {}
-      location.href = '/pranzodinatale/grazie?nome=' + encodeURIComponent(nome.split(' ')[0]);
+      location.href = '/pranzodinatale/grazie';
     } catch (err) {
       errore((err && err.message && err.message !== 'Errore') ? err.message : 'Qualcosa è andato storto. Riprova tra poco.');
       btn.disabled = false; btn.textContent = 'Mi iscrivo al Pranzetto 🎄';

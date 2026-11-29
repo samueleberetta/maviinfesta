@@ -28,7 +28,6 @@
     <div class="centro">
       <h1 id="titolo">Grazie!</h1>
       <p><b>Mi hai reso felice.</b> La tua adesione è stata regolarmente ricevuta e protocollata dalla Commissione Organizzatrice.</p>
-      <span class="timbro">Adesione accolta ✓</span>
     </div>
 
     <h2><span class="icona">📸</span> Dalle precedenti edizioni</h2>
@@ -58,12 +57,5 @@
 </main>
 
 <script src="/neve.js"></script>
-<script>
-(function () {
-  var n = new URLSearchParams(location.search).get('nome');
-  if (!n) { try { n = (localStorage.getItem('pdn6-nome') || '').split(' ')[0]; } catch (_) {} }
-  if (n) document.getElementById('titolo').textContent = 'Grazie, ' + n.slice(0, 40) + '!';
-})();
-</script>
 </body>
 </html>
