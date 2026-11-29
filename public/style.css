@@ -184,13 +184,13 @@ th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--bo
 th { background: var(--carta); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--grigio); }
 tr:last-child td { border-bottom: 0; }
 td .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
-.pill.si { background: #e1f0e6; color: var(--verde-scuro); }
+.pill.si { background: #f6e3e4; color: var(--rosso-scuro); }
 .pill.no { background: #f1ece0; color: var(--grigio); }
-.azioni-admin { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-.azioni-admin button { width: auto; margin: 0; font-size: 15px; padding: 10px 14px; }
+.azioni-admin { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 16px; }
+.azioni-admin button { width: 100%; margin: 0; font-size: 15px; padding: 14px 8px; }
 .elimina { background: none; color: var(--rosso); box-shadow: none; border: 1px solid #e3b8bf; padding: 4px 10px; font-size: 13px; width: auto; margin: 0; }
-.contatori { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-.contatori div { background: #fff; border: 1px solid var(--bordo); border-radius: 6px; padding: 10px 14px; font-family: system-ui, sans-serif; }
+.contatori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.contatori div { font-size: 13px; text-align: center; background: #fff; border: 1px solid var(--bordo); border-radius: 6px; padding: 10px 14px; font-family: system-ui, sans-serif; }
 .contatori b { font-size: 24px; display: block; color: var(--rosso-scuro); }
 
 .piede { text-align: center; color: rgba(255,255,255,.7); font-size: 13px; margin-top: 24px; font-family: system-ui, sans-serif; }
@@ -205,3 +205,13 @@ td .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-si
 .testata .stelle { font-size: 22px; letter-spacing: 12px; opacity: .8; }
 .dresscode { display: inline-block; background: var(--rosso); color: var(--carta); border-radius: 999px; padding: 10px 22px; font-family: "Inter", system-ui, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 15px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+.iscritti { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.iscritti li { background: #fff; border: 1px solid var(--bordo); border-radius: 10px; padding: 14px; font-family: system-ui, sans-serif; font-size: 15px; }
+.iscritti .riga1 { display: flex; align-items: center; gap: 10px; }
+.iscritti .riga1 b { flex: 1; font-size: 17px; overflow-wrap: anywhere; }
+.iscritti .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--carta); color: var(--rosso); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.iscritti .pref { margin-top: 8px; overflow-wrap: anywhere; }
+.iscritti .quando { margin-top: 6px; color: var(--grigio); font-size: 13px; }
+.iscritti .vuoto { text-align: center; color: var(--grigio); }
+.elimina { min-height: 36px; }

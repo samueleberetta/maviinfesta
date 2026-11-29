@@ -40,12 +40,7 @@
         <button type="button" id="csv" class="bottone secondario">Scarica CSV</button>
         <button type="button" id="esci" class="bottone">Esci</button>
       </div>
-      <div class="tabella-wrap">
-        <table>
-          <thead><tr><th>#</th><th>Nome</th><th>Preferenza</th><th>Iscritto il</th><th></th></tr></thead>
-          <tbody id="righe"></tbody>
-        </table>
-      </div>
+      <ol id="righe" class="iscritti"></ol>
       <p class="messaggio" id="msg-reg" role="status" aria-live="polite"></p>
     </section>
   </article>
@@ -73,10 +68,11 @@
     $('c-pref').textContent = dati.filter(function (d) { return d.haPreferenza; }).length;
     $('c-euro').textContent = dati.length * 5 + ' €';
     $('righe').innerHTML = dati.length ? dati.map(function (d, i) {
-      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(d.nome) + '</b></td><td>' +
-        (d.haPreferenza ? '<span class="pill si">Sì</span> ' + esc(d.preferenza) : '<span class="pill no">No</span>') +
-        '</td><td>' + data(d.data) + '</td><td><button class="elimina" data-id="' + esc(d.id) + '">Elimina</button></td></tr>';
-    }).join('') : '<tr><td colspan="5">Ancora nessuna adesione.</td></tr>';
+      return '<li><div class="riga1"><span class="num">' + (i + 1) + '</span><b>' + esc(d.nome) + '</b>' +
+        '<button class="elimina" data-id="' + esc(d.id) + '" aria-label="Elimina ' + esc(d.nome) + '">Elimina</button></div>' +
+        '<div class="pref">' + (d.haPreferenza ? '<span class="pill si">Vuole portare</span> ' + esc(d.preferenza) : '<span class="pill no">Decide la Commissione</span>') + '</div>' +
+        '<div class="quando">Iscritto il ' + data(d.data) + '</div></li>';
+    }).join('') : '<li class="vuoto">Ancora nessuna adesione.</li>';
   }
 
   async function carica() {
