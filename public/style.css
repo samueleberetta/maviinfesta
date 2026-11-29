@@ -233,3 +233,25 @@ td .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-si
 .paga.si { background: #2f6b3f; color: #fff; border: 1.5px solid #2f6b3f; }
 .iscritti .riga2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .iscritti li.pagato { border-color: #b9d6c0; }
+
+/* Riquadro pagamento: staccato dal foglio, come un tagliando */
+.pagamento {
+  margin: 24px -8px; padding: 20px 18px; background: #fff;
+  border: 2px dashed var(--rosso); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(90,24,29,.12);
+  font-family: Inter, system-ui, sans-serif;
+}
+.pagamento h3 { font-family: "Bodoni Moda", Georgia, serif; font-size: 22px; margin: 0 0 4px; color: var(--rosso-scuro); }
+.pagamento-sotto { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--grigio); font-weight: 600; }
+.pagamento dl { margin: 0; display: grid; gap: 10px; }
+.pagamento dl > div { display: grid; gap: 2px; }
+.pagamento dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--grigio); }
+.pagamento dd { margin: 0; font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.pagamento .iban dd { display: grid; gap: 8px; }
+.iban-testo { font-family: "Courier Prime", monospace; font-size: 18px; letter-spacing: .02em; background: var(--carta); padding: 8px 10px; border-radius: 6px; user-select: all; -webkit-user-select: all; }
+.copia { margin: 0; width: 100%; padding: 12px; font-size: 16px; }
+.copia.fatto { background: #2f6b3f; box-shadow: 0 4px 0 #1f4a2a; }
+.pagamento-oppure { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--grigio); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+.pagamento-oppure::before, .pagamento-oppure::after { content: ""; flex: 1; border-top: 1px solid var(--bordo); }
+.pagamento-contanti { margin: 0; font-size: 16px; }
+@media (min-width: 640px) { .pagamento { margin: 28px 0; padding: 24px; } .copia { width: auto; justify-self: start; padding: 10px 18px; } }
