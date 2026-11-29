@@ -24,7 +24,10 @@
     <form id="login" class="modulo">
       <h2>Accesso superadmin</h2>
       <label for="pw">Password</label>
-      <input type="password" id="pw" autocomplete="current-password" required>
+      <div class="campo-pw">
+        <input type="password" id="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button type="button" id="mostra-pw" class="mostra-pw" aria-controls="pw" aria-pressed="false">Mostra</button>
+      </div>
       <button type="submit">Entra</button>
       <p class="messaggio" id="msg-login" role="status" aria-live="polite"></p>
     </form>
@@ -114,6 +117,13 @@
     $('registro').classList.add('nascosto'); $('login').classList.remove('nascosto');
   }
 
+  $('mostra-pw').addEventListener('click', function () {
+    var vis = $('pw').type === 'password';
+    $('pw').type = vis ? 'text' : 'password';
+    this.textContent = vis ? 'Nascondi' : 'Mostra';
+    this.setAttribute('aria-pressed', vis ? 'true' : 'false');
+    $('pw').focus();
+  });
   $('login').addEventListener('submit', function (e) {
     e.preventDefault();
     pw = $('pw').value; $('msg-login').textContent = '';

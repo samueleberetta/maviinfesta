@@ -332,3 +332,12 @@ td .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-si
 }
 .link-admin:hover { background: rgba(0,0,0,.3); }
 .link-admin:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+
+.campo-pw { position: relative; }
+.campo-pw input { padding-right: 104px; }
+.mostra-pw {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: auto; margin: 0; padding: 8px 12px; min-height: 36px; font-size: 14px;
+  background: #fff; color: var(--rosso); border: 1.5px solid var(--rosso); box-shadow: none; border-radius: 999px;
+}
+.mostra-pw:active { transform: translateY(-50%); }
