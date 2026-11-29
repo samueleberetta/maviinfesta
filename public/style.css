@@ -169,13 +169,25 @@ button:disabled { opacity: .6; cursor: wait; }
 @media (prefers-reduced-motion: reduce) { .emoji-grande { animation: none; } }
 .centro { text-align: center; }
 
-.galleria { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
-@media (max-width: 560px) { .galleria { grid-template-columns: 1fr; } }
-.galleria figure { margin: 0; background: #fff; padding: 10px 10px 12px; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.15); }
-.galleria figure:nth-child(odd) { transform: rotate(-1.2deg); }
-.galleria figure:nth-child(even) { transform: rotate(1.2deg); }
-.galleria img { width: 100%; height: auto; display: block; border-radius: 2px; aspect-ratio: 3/4; object-fit: cover; }
-.galleria figcaption { font-family: "Courier Prime", monospace; font-size: 13px; color: var(--grigio); text-align: center; margin-top: 8px; }
+.galleria {
+  display: flex; gap: 14px; margin: 20px -4px 0; padding: 6px 4px 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.galleria::-webkit-scrollbar { display: none; }
+.galleria figure {
+  flex: 0 0 82%; scroll-snap-align: center; margin: 0;
+  background: #fff; padding: 8px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.15);
+}
+@media (min-width: 640px) { .galleria figure { flex-basis: 46%; } }
+.galleria img { width: 100%; height: auto; display: block; border-radius: 3px; aspect-ratio: 3/4; object-fit: cover; }
+.puntini { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+.puntini button {
+  width: 10px; height: 10px; padding: 0; margin: 0; border-radius: 50%; border: 0; box-shadow: none;
+  background: var(--bordo); cursor: pointer;
+}
+.puntini button[aria-current="true"] { background: var(--rosso); }
+@media (prefers-reduced-motion: reduce) { .galleria { scroll-behavior: auto; } }
 
 /* Admin */
 .tabella-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--bordo); border-radius: 6px; background: #fff; }
@@ -215,3 +227,9 @@ td .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-si
 .iscritti .quando { margin-top: 6px; color: var(--grigio); font-size: 13px; }
 .iscritti .vuoto { text-align: center; color: var(--grigio); }
 .elimina { min-height: 36px; }
+
+.paga { width: auto; margin: 0; padding: 8px 12px; font-size: 14px; border-radius: 999px; box-shadow: none; min-height: 36px; }
+.paga.no { background: #fff; color: var(--rosso); border: 1.5px solid var(--rosso); }
+.paga.si { background: #2f6b3f; color: #fff; border: 1.5px solid #2f6b3f; }
+.iscritti .riga2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.iscritti li.pagato { border-color: #b9d6c0; }

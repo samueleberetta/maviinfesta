@@ -33,7 +33,7 @@
       <div class="contatori">
         <div><b id="c-tot">0</b>iscritti</div>
         <div><b id="c-pref">0</b>con preferenza</div>
-        <div><b id="c-euro">0 €</b>cassa tombola</div>
+        <div><b id="c-euro">0 €</b>incassati</div>
       </div>
       <div class="azioni-admin">
         <button type="button" id="aggiorna" class="bottone secondario">Aggiorna</button>
@@ -66,12 +66,14 @@
   function disegna() {
     $('c-tot').textContent = dati.length;
     $('c-pref').textContent = dati.filter(function (d) { return d.haPreferenza; }).length;
-    $('c-euro').textContent = dati.length * 5 + ' €';
+    var pagati = dati.filter(function (d) { return d.pagato; }).length;
+    $('c-euro').textContent = pagati * 5 + ' / ' + dati.length * 5 + ' €';
     $('righe').innerHTML = dati.length ? dati.map(function (d, i) {
-      return '<li><div class="riga1"><span class="num">' + (i + 1) + '</span><b>' + esc(d.nome) + '</b>' +
+      return '<li' + (d.pagato ? ' class="pagato"' : '') + '><div class="riga1"><span class="num">' + (i + 1) + '</span><b>' + esc(d.nome) + '</b>' +
         '<button class="elimina" data-id="' + esc(d.id) + '" aria-label="Elimina ' + esc(d.nome) + '">Elimina</button></div>' +
         '<div class="pref">' + (d.haPreferenza ? '<span class="pill si">Vuole portare</span> ' + esc(d.preferenza) : '<span class="pill no">Decide la Commissione</span>') + '</div>' +
-        '<div class="quando">Iscritto il ' + data(d.data) + '</div></li>';
+        '<div class="riga2"><span class="quando">Iscritto il ' + data(d.data) + '</span>' +
+        '<button class="paga ' + (d.pagato ? 'si' : 'no') + '" data-paga="' + esc(d.id) + '" aria-pressed="' + (d.pagato ? 'true' : 'false') + '">' + (d.pagato ? '✓ Pagato 5 €' : 'Da pagare') + '</button></div></li>';
     }).join('') : '<li class="vuoto">Ancora nessuna adesione.</li>';
   }
 
@@ -105,14 +107,22 @@
   $('esci').addEventListener('click', esci);
   $('csv').addEventListener('click', function () {
     var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
-    var csv = ['Nome;Preferenza;Cosa portare;Iscritto il'].concat(dati.map(function (d) {
-      return [q(d.nome), q(d.haPreferenza ? 'Sì' : 'No'), q(d.preferenza), q(data(d.data))].join(';');
+    var csv = ['Nome;Preferenza;Cosa portare;Pagato;Iscritto il'].concat(dati.map(function (d) {
+      return [q(d.nome), q(d.haPreferenza ? 'Sì' : 'No'), q(d.preferenza), q(d.pagato ? 'Sì' : 'No'), q(data(d.data))].join(';');
     })).join('\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'iscritti-pranzetto-natale.csv'; a.click();
   });
   $('righe').addEventListener('click', async function (e) {
+    var p = e.target.closest('.paga');
+    if (p) {
+      var x = dati.find(function (y) { return y.id === p.dataset.paga; }); if (!x) return;
+      var prima = x.pagato; x.pagato = !prima; disegna();
+      try { await chiama({ azione: 'pagato', id: x.id, pagato: x.pagato }); }
+      catch (err) { x.pagato = prima; disegna(); $('msg-reg').textContent = 'Non sono riuscito a salvare il pagamento di ' + x.nome + '. Riprova.'; }
+      return;
+    }
     var b = e.target.closest('.elimina'); if (!b) return;
     var d = dati.find(function (x) { return x.id === b.dataset.id; });
     if (!d || !confirm('Eliminare l\'adesione di ' + d.nome + '?')) return;
