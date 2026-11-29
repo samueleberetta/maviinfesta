@@ -63,6 +63,23 @@
     return j;
   }
 
+  var inModifica = null;
+  function testoPorta(d) { return d.porta != null ? d.porta : (d.haPreferenza ? d.preferenza : ''); }
+  function bloccoPorta(d) {
+    var t = testoPorta(d);
+    var voleva = d.haPreferenza ? '<div class="voleva">Voleva portare: ' + esc(d.preferenza) + '</div>' : '<div class="voleva">Nessuna preferenza: decide la Commissione</div>';
+    if (inModifica === d.id) {
+      return '<div class="porta modifica-aperta"><label for="porta-' + esc(d.id) + '">Cosa porta</label>' +
+        '<textarea id="porta-' + esc(d.id) + '" maxlength="500" placeholder="Es. pasta al forno">' + esc(t) + '</textarea>' +
+        '<div class="azioni-porta"><button type="button" class="salva-porta" data-id="' + esc(d.id) + '">Salva</button>' +
+        '<button type="button" class="annulla-porta">Annulla</button></div>' + voleva + '</div>';
+    }
+    var cambiato = d.porta != null && !(d.haPreferenza && d.porta === d.preferenza);
+    return '<div class="porta"><div class="porta-testo"><span class="porta-et">Porta</span>' +
+      (t ? '<span>' + esc(t) + '</span>' : '<span class="da-assegnare">Da assegnare</span>') + '</div>' +
+      '<button type="button" class="modifica-porta" data-id="' + esc(d.id) + '">Modifica</button>' +
+      (cambiato ? voleva : (d.haPreferenza ? '' : voleva)) + '</div>';
+  }
   function disegna() {
     $('c-tot').textContent = dati.length;
     $('c-pref').textContent = dati.filter(function (d) { return d.haPreferenza; }).length;
@@ -71,7 +88,7 @@
     $('righe').innerHTML = dati.length ? dati.map(function (d, i) {
       return '<li' + (d.pagato ? ' class="pagato"' : '') + '><div class="riga1"><span class="num">' + (i + 1) + '</span><b>' + esc(d.nome) + '</b>' +
         '<button class="elimina" data-id="' + esc(d.id) + '" aria-label="Elimina ' + esc(d.nome) + '">Elimina</button></div>' +
-        '<div class="pref">' + (d.haPreferenza ? '<span class="pill si">Vuole portare</span> ' + esc(d.preferenza) : '<span class="pill no">Decide la Commissione</span>') + '</div>' +
+        bloccoPorta(d) +
         '<div class="riga2"><span class="quando">Iscritto il ' + data(d.data) + '</span>' +
         '<button class="paga ' + (d.pagato ? 'si' : 'no') + '" data-paga="' + esc(d.id) + '" aria-pressed="' + (d.pagato ? 'true' : 'false') + '">' + (d.pagato ? '✓ Pagato 5 €' : 'Da pagare') + '</button></div></li>';
     }).join('') : '<li class="vuoto">Ancora nessuna adesione.</li>';
@@ -107,14 +124,29 @@
   $('esci').addEventListener('click', esci);
   $('csv').addEventListener('click', function () {
     var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
-    var csv = ['Nome;Preferenza;Cosa portare;Pagato;Iscritto il'].concat(dati.map(function (d) {
-      return [q(d.nome), q(d.haPreferenza ? 'Sì' : 'No'), q(d.preferenza), q(d.pagato ? 'Sì' : 'No'), q(data(d.data))].join(';');
+    var csv = ['Nome;Porta;Preferenza indicata;Cosa voleva portare;Pagato;Iscritto il'].concat(dati.map(function (d) {
+      return [q(d.nome), q(testoPorta(d)), q(d.haPreferenza ? 'Sì' : 'No'), q(d.preferenza), q(d.pagato ? 'Sì' : 'No'), q(data(d.data))].join(';');
     })).join('\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'iscritti-pranzetto-natale.csv'; a.click();
   });
   $('righe').addEventListener('click', async function (e) {
+    var m = e.target.closest('.modifica-porta');
+    if (m) { inModifica = m.dataset.id; disegna(); var ta = document.getElementById('porta-' + inModifica); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+    if (e.target.closest('.annulla-porta')) { inModifica = null; disegna(); return; }
+    var sv = e.target.closest('.salva-porta');
+    if (sv) {
+      var y = dati.find(function (z) { return z.id === sv.dataset.id; }); if (!y) return;
+      var nuovo = document.getElementById('porta-' + y.id).value.trim();
+      var precedente = y.porta;
+      sv.disabled = true; sv.textContent = 'Salvo…';
+      try {
+        var r = await chiama({ azione: 'porta', id: y.id, testo: nuovo });
+        y.porta = r.porta; inModifica = null; disegna(); $('msg-reg').textContent = 'Salvato: ' + y.nome + '.';
+      } catch (err) { y.porta = precedente; sv.disabled = false; sv.textContent = 'Salva'; $('msg-reg').textContent = 'Non sono riuscito a salvare. Riprova.'; }
+      return;
+    }
     var p = e.target.closest('.paga');
     if (p) {
       var x = dati.find(function (y) { return y.id === p.dataset.paga; }); if (!x) return;

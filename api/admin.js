@@ -16,6 +16,20 @@ function leggiBody(req) {
 }
 
 const chiavePagato = (id) => 'pagati/' + id.slice('iscrizioni/'.length);
+const base = (id) => id.slice('iscrizioni/'.length, -'.json'.length);
+const cartellaPorta = (id) => 'porta/' + base(id) + '/';
+
+// Cosa porta ciascuno, deciso dalla Commissione: un file nuovo a ogni modifica
+// (indirizzo sempre diverso, quindi mai letto da una cache vecchia); vale il più recente.
+function ultimiPorta(blobs) {
+  const per = new Map();
+  for (const b of blobs) {
+    const k = b.pathname.split('/')[1];
+    const p = per.get(k);
+    if (!p || new Date(b.uploadedAt) > new Date(p.uploadedAt)) per.set(k, b);
+  }
+  return per;
+}
 
 async function elenco(prefix) {
   const out = [];
@@ -29,15 +43,22 @@ async function elenco(prefix) {
 }
 
 async function tutte() {
-  const pagati = new Set((await elenco('pagati/')).map((b) => b.pathname));
-  const blobs = await elenco('iscrizioni/');
+  const [pagatiBlob, portaBlob, blobs] = await Promise.all([elenco('pagati/'), elenco('porta/'), elenco('iscrizioni/')]);
+  const pagati = new Set(pagatiBlob.map((b) => b.pathname));
+  const porta = ultimiPorta(portaBlob);
 
   const righe = await Promise.all(blobs.map(async (b) => {
     try {
       const r = await fetch(b.url, { cache: 'no-store' });
       if (!r.ok) return null;
       const d = await r.json();
-      return { id: b.pathname, pagato: pagati.has(chiavePagato(b.pathname)), nome: d.nome, haPreferenza: !!d.haPreferenza, preferenza: d.preferenza || '', data: d.data || b.uploadedAt };
+      let testoPorta = null;
+      const pb = porta.get(base(b.pathname));
+      if (pb) {
+        const rp = await fetch(pb.url, { cache: 'no-store' });
+        if (rp.ok) testoPorta = String((await rp.json()).testo || '');
+      }
+      return { id: b.pathname, porta: testoPorta, pagato: pagati.has(chiavePagato(b.pathname)), nome: d.nome, haPreferenza: !!d.haPreferenza, preferenza: d.preferenza || '', data: d.data || b.uploadedAt };
     } catch { return null; }
   }));
   return righe.filter(Boolean).sort((a, b) => String(a.data).localeCompare(String(b.data)));
@@ -58,6 +79,19 @@ export default async function handler(req, res) {
     const id = String(body.id || '');
     const idValido = /^iscrizioni\/[\w.-]+\.json$/.test(id);
 
+    if (body.azione === 'porta') {
+      if (!idValido) return res.status(400).json({ error: 'ID non valido' });
+      const testo = String(body.testo ?? '').trim().slice(0, 500);
+      const vecchi = await elenco(cartellaPorta(id));
+      if (testo) {
+        await put(cartellaPorta(id) + Date.now() + '.json', JSON.stringify({ testo, data: new Date().toISOString() }), {
+          access: 'public', addRandomSuffix: true, contentType: 'application/json',
+        });
+      }
+      if (vecchi.length) await del(vecchi.map((b) => b.url));
+      return res.status(200).json({ ok: true, porta: testo || null });
+    }
+
     if (body.azione === 'elimina' || body.azione === 'pagato') {
       if (!idValido) return res.status(400).json({ error: 'ID non valido' });
       const chiave = chiavePagato(id);
@@ -77,7 +111,7 @@ export default async function handler(req, res) {
       }
 
       const { blobs } = await list({ prefix: id, limit: 1 });
-      const daEliminare = marcatori.map((b) => b.url);
+      const daEliminare = marcatori.map((b) => b.url).concat((await elenco(cartellaPorta(id))).map((b) => b.url));
       if (blobs[0] && blobs[0].pathname === id) daEliminare.push(blobs[0].url);
       if (daEliminare.length) await del(daEliminare);
       return res.status(200).json({ ok: true });
