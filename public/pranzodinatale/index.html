@@ -33,6 +33,18 @@
       <span class="natale" aria-hidden="true">DI NATALE</span>
       <div class="edizione">VI edizione · 19 dicembre · ore 12:30 · casa di Marta</div>
     </header>
+    <section class="countdown" aria-labelledby="cd-titolo">
+      <p class="cd-titolo" id="cd-titolo">⏳ Affrettati!<span>Le adesioni chiudono tra</span></p>
+      <div class="cd-numeri" id="countdown" data-scadenza="2026-12-04T23:59:00+01:00">
+        <div><span id="cd-g">--</span><small>giorni</small></div>
+        <div><span id="cd-h">--</span><small>ore</small></div>
+        <div><span id="cd-m">--</span><small>minuti</small></div>
+        <div><span id="cd-s">--</span><small>secondi</small></div>
+      </div>
+      <p class="cd-sotto" id="cd-sotto">Scadenza: venerdì 4 dicembre, ore 23:59</p>
+      <a class="bottone cd-vai" href="#modulo">Iscriviti ora</a>
+    </section>
+
     <p class="oggetto">Oggetto: convocazione straordinaria per il VI Pranzetto di Natale 🎁</p>
 
     <p>Gentili partecipanti,</p>
@@ -40,12 +52,11 @@
     <p>Si precisa che la <b>Commissione Organizzatrice</b>, organo preposto alla pianificazione, al coordinamento e alla supervisione dell'intero evento, è composta esclusivamente ed unicamente dalla sottoscritta <b>Marta Vittoria Falzotti</b>, che esercita pieni poteri decisionali in materia organizzativa.</p>
 
     <h2><span class="icona">📍</span> Data e luogo dell'evento</h2>
-    <div class="scheda">
-      <div><b>Data</b><span>19 dicembre</span></div>
-      <div><b>Orario</b><span>ore 12:30</span></div>
-      <div><b>Luogo</b><span>Casa di Marta<br>Piazza Italia 9, Lissone</span></div>
-    </div>
-    <p class="aiuto">Si raccomanda la puntualità.</p>
+    <ul class="promemoria">
+      <li><span class="pm-ico pm-cal" aria-hidden="true"><small>DIC</small>19</span><div><b>Data</b><span>Sabato 19 dicembre</span></div></li>
+      <li><span class="pm-ico" aria-hidden="true">🕧</span><div><b>Orario</b><span>Ore 12:30</span><span class="nota-riga">si raccomanda la puntualità</span></div></li>
+      <li><span class="pm-ico" aria-hidden="true">📍</span><div><b>Luogo</b><span>Casa di Marta</span><span class="nota-riga">Piazza Italia 9, Lissone</span></div></li>
+    </ul>
 
     <h2><span class="icona">🍝</span> Organizzazione gastronomica</h2>
     <p>Come da consolidata tradizione, ciascun partecipante sarà tenuto a contribuire al pranzo preparando una pietanza da condividere con gli altri commensali.</p>
@@ -55,19 +66,6 @@
     <h2><span class="icona">💶</span> Contributo economico</h2>
     <p>È previsto un contributo di <b>5 € a persona</b>, destinato all'acquisto dei premi per la tradizionale tombola natalizia.</p>
     <p>La Commissione Organizzatrice si impegna sin d'ora a selezionare premi decorosi, possibilmente desiderabili e comunque all'altezza dell'evento. 🎁</p>
-    <aside class="pagamento" aria-labelledby="pag-conv">
-      <h3 id="pag-conv">💶 Come pagare i 5 €</h3>
-      <p class="pagamento-sotto">Con bonifico</p>
-      <dl>
-        <div><dt>Intestatario</dt><dd>FALZOTTI MARTA VITTORIA</dd></div>
-        <div><dt>Banca</dt><dd>BANCO BPM</dd></div>
-        <div class="iban"><dt>IBAN</dt><dd><span class="iban-testo">IT39 J050 3433 2720 0000 0019 521</span>
-          <button type="button" class="copia" data-copia="IT39J0503433272000000019521">Copia IBAN</button></dd></div>
-        <div><dt>BIC/SWIFT</dt><dd>BAPPIT21B14</dd></div>
-      </dl>
-      <p class="pagamento-oppure"><span>oppure</span></p>
-      <p class="pagamento-contanti">💵 <b>In contanti</b>, direttamente alla Commissione</p>
-    </aside>
 
     <h2><span class="icona">🎅</span> Dress code obbligatorio</h2>
     <p>Per garantire un'adeguata atmosfera natalizia, è stato deliberato il seguente codice di abbigliamento:</p>
@@ -122,7 +120,7 @@
 </main>
 
 <script src="/neve.js"></script>
-<script src="/copia.js"></script>
+<script src="/countdown.js"></script>
 <script>
 (function () {
   var form = document.getElementById('modulo');
