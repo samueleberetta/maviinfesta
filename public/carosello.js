@@ -17,7 +17,7 @@
   }
   function vai(i) { var f = foto[i]; g.scrollTo({ left: f.offsetLeft - (g.clientWidth - f.offsetWidth) / 2, behavior: fermo ? 'auto' : 'smooth' }); }
   function segna() { var a = attuale(); [].forEach.call(dots.children, function (b, i) { b.setAttribute('aria-current', i === a ? 'true' : 'false'); }); }
-  function avvia() { if (fermo) return; clearInterval(timer); timer = setInterval(function () { vai((attuale() + 1) % foto.length); }, 3500); }
+  function avvia() { if (fermo) return; clearInterval(timer); timer = setInterval(function () { vai((attuale() + 1) % foto.length); }, 1500); }
   function ferma() { clearInterval(timer); clearTimeout(ferma.t); ferma.t = setTimeout(avvia, 8000); }
 
   g.addEventListener('scroll', function () { clearTimeout(segna.t); segna.t = setTimeout(segna, 80); }, { passive: true });
