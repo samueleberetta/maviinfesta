@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area riservata Commissione</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5a181d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;800&family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;800&family=Pinyon+Script&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="pagina">
+  <article class="foglio">
+    <div class="protocollo">
+      <span>Area riservata</span>
+      <span>Solo Commissione Organizzatrice</span>
+    </div>
+    <h1>🔐 Registro adesioni</h1>
+
+    <form id="login" class="modulo">
+      <h2>Accesso superadmin</h2>
+      <label for="pw">Password</label>
+      <input type="password" id="pw" autocomplete="current-password" required>
+      <button type="submit">Entra</button>
+      <p class="messaggio" id="msg-login" role="status" aria-live="polite"></p>
+    </form>
+
+    <section id="registro" class="nascosto">
+      <div class="contatori">
+        <div><b id="c-tot">0</b>iscritti</div>
+        <div><b id="c-pref">0</b>con preferenza</div>
+        <div><b id="c-euro">0 €</b>cassa tombola</div>
+      </div>
+      <div class="azioni-admin">
+        <button type="button" id="aggiorna" class="bottone secondario">Aggiorna</button>
+        <button type="button" id="csv" class="bottone secondario">Scarica CSV</button>
+        <button type="button" id="esci" class="bottone">Esci</button>
+      </div>
+      <div class="tabella-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Nome</th><th>Preferenza</th><th>Iscritto il</th><th></th></tr></thead>
+          <tbody id="righe"></tbody>
+        </table>
+      </div>
+      <p class="messaggio" id="msg-reg" role="status" aria-live="polite"></p>
+    </section>
+  </article>
+</main>
+
+<script>
+(function () {
+  var pw = '';
+  try { pw = sessionStorage.getItem('pdn6-admin') || ''; } catch (_) {}
+  var dati = [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function data(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }); }
+
+  async function chiama(body) {
+    var r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ password: pw }, body)) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var e = new Error(j.error || 'Errore'); e.status = r.status; throw e; }
+    return j;
+  }
+
+  function disegna() {
+    $('c-tot').textContent = dati.length;
+    $('c-pref').textContent = dati.filter(function (d) { return d.haPreferenza; }).length;
+    $('c-euro').textContent = dati.length * 5 + ' €';
+    $('righe').innerHTML = dati.length ? dati.map(function (d, i) {
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(d.nome) + '</b></td><td>' +
+        (d.haPreferenza ? '<span class="pill si">Sì</span> ' + esc(d.preferenza) : '<span class="pill no">No</span>') +
+        '</td><td>' + data(d.data) + '</td><td><button class="elimina" data-id="' + esc(d.id) + '">Elimina</button></td></tr>';
+    }).join('') : '<tr><td colspan="5">Ancora nessuna adesione.</td></tr>';
+  }
+
+  async function carica() {
+    $('msg-reg').textContent = 'Caricamento…';
+    try {
+      var j = await chiama({ azione: 'lista' });
+      dati = j.iscrizioni || [];
+      $('login').classList.add('nascosto');
+      $('registro').classList.remove('nascosto');
+      $('msg-reg').textContent = '';
+      disegna();
+    } catch (e) {
+      if (e.status === 401) { esci(); $('msg-login').textContent = 'Password errata.'; $('msg-login').className = 'messaggio errore'; }
+      else $('msg-reg').textContent = 'Errore nel caricamento: ' + e.message;
+    }
+  }
+
+  function esci() {
+    pw = ''; try { sessionStorage.removeItem('pdn6-admin'); } catch (_) {}
+    $('registro').classList.add('nascosto'); $('login').classList.remove('nascosto');
+  }
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    pw = $('pw').value; $('msg-login').textContent = '';
+    try { sessionStorage.setItem('pdn6-admin', pw); } catch (_) {}
+    carica();
+  });
+  $('aggiorna').addEventListener('click', carica);
+  $('esci').addEventListener('click', esci);
+  $('csv').addEventListener('click', function () {
+    var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
+    var csv = ['Nome;Preferenza;Cosa portare;Iscritto il'].concat(dati.map(function (d) {
+      return [q(d.nome), q(d.haPreferenza ? 'Sì' : 'No'), q(d.preferenza), q(data(d.data))].join(';');
+    })).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'iscritti-pranzetto-natale.csv'; a.click();
+  });
+  $('righe').addEventListener('click', async function (e) {
+    var b = e.target.closest('.elimina'); if (!b) return;
+    var d = dati.find(function (x) { return x.id === b.dataset.id; });
+    if (!d || !confirm('Eliminare l\'adesione di ' + d.nome + '?')) return;
+    try { await chiama({ azione: 'elimina', id: d.id }); carica(); } catch (err) { alert('Errore: ' + err.message); }
+  });
+
+  if (pw) carica();
+})();
+</script>
+</body>
+</html>

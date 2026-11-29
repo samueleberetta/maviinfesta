@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iscrizione ricevuta</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5a181d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;800&family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;800&family=Pinyon+Script&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="neve" aria-hidden="true"></div>
+
+<main class="pagina">
+  <article class="foglio">
+    <div class="protocollo">
+      <span>Adesione protocollata</span>
+      <span>VI Pranzetto di Natale</span>
+    </div>
+
+    <!-- Segnaposto: verrà sostituito con la foto della faccia di Marta -->
+    <div class="emoji-grande" role="img" aria-label="Faccia felice">🥰</div>
+
+    <div class="centro">
+      <h1 id="titolo">Grazie!</h1>
+      <p><b>Mi hai reso felice.</b> La tua adesione è stata regolarmente ricevuta e protocollata dalla Commissione Organizzatrice.</p>
+      <span class="timbro">Adesione accolta ✓</span>
+    </div>
+
+    <h2><span class="icona">📸</span> Dalle precedenti edizioni</h2>
+    <p>Vedrai che ti divertirai. A titolo puramente documentale, si allegano alcune evidenze fotografiche delle edizioni precedenti.</p>
+
+    <div class="galleria">
+      <figure>
+        <img src="/img/edizione-a.jpg" width="1200" height="1600" alt="Tavolata natalizia con piatti a tema schiaccianoci, pasta al forno, torta salata alle zucchine, piadine e formaggi">
+        <figcaption>Allegato A – tavolata delle edizioni precedenti</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/edizione-b.jpg" width="1200" height="1600" alt="Tavola apparecchiata con tovaglioli natalizi, salame, prosciutto, pizza, panini e piadine">
+        <figcaption>Allegato B – evidenze gastronomiche</figcaption>
+      </figure>
+    </div>
+
+    <h2><span class="icona">📌</span> Promemoria</h2>
+    <div class="scheda">
+      <div><b>Quando</b><span>19 dicembre, 12:30</span></div>
+      <div><b>Dove</b><span>Piazza Italia 9, Lissone</span></div>
+      <div><b>Portare</b><span>5 € + outfit rosso</span></div>
+    </div>
+    <p class="aiuto">La pietanza da preparare ti verrà assegnata dalla Commissione Organizzatrice.</p>
+
+    <a class="bottone secondario" href="/pranzodinatale">Torna alla convocazione</a>
+  </article>
+</main>
+
+<script src="/neve.js"></script>
+<script>
+(function () {
+  var n = new URLSearchParams(location.search).get('nome');
+  if (!n) { try { n = (localStorage.getItem('pdn6-nome') || '').split(' ')[0]; } catch (_) {} }
+  if (n) document.getElementById('titolo').textContent = 'Grazie, ' + n.slice(0, 40) + '!';
+})();
+</script>
+</body>
+</html>
