@@ -90,10 +90,14 @@
     var voci = CATEGORIE.concat([NESSUNA]).map(function (c) {
       return { c: c, n: dati.filter(function (d) { return (d.categoria || '') === c.k; }).length };
     }).filter(function (v) { return v.n; });
-    var acc = 0;
-    $('torta').style.background = tot ? 'conic-gradient(' + voci.map(function (v) {
-      var da = acc / tot * 360; acc += v.n; return v.c.c + ' ' + da + 'deg ' + (acc / tot * 360) + 'deg';
-    }).join(',') + ')' : NESSUNA.c;
+    // Torta in SVG: ogni fetta è un settore con il vertice esattamente nel centro (50,50).
+    var acc = 0, pt = function (f) { var a = f * 2 * Math.PI - Math.PI / 2; return (50 + 48 * Math.cos(a)).toFixed(3) + ' ' + (50 + 48 * Math.sin(a)).toFixed(3); };
+    $('torta').innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + (!tot ? '<circle cx="50" cy="50" r="48" fill="' + NESSUNA.c + '"/>' :
+      voci.length === 1 ? '<circle cx="50" cy="50" r="48" fill="' + voci[0].c.c + '"/>' :
+      voci.map(function (v) {
+        var da = acc / tot; acc += v.n; var a = acc / tot;
+        return '<path d="M50 50 L' + pt(da) + ' A48 48 0 ' + (a - da > .5 ? 1 : 0) + ' 1 ' + pt(a) + ' Z" fill="' + v.c.c + '" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>';
+      }).join('')) + '</svg>';
     $('torta').setAttribute('aria-label', tot ? voci.map(function (v) { return v.c.t + ' ' + Math.round(v.n / tot * 100) + '%'; }).join(', ') : 'Nessun iscritto');
     $('legenda').innerHTML = tot ? voci.map(function (v) {
       return '<li><i style="background:' + v.c.c + '"></i><span>' + v.c.t + '</span><b>' + Math.round(v.n / tot * 100) + '%</b><small>' + v.n + '</small></li>';
