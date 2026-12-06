@@ -38,6 +38,13 @@
         <div><b id="c-pref">0</b>con preferenza</div>
         <div><b id="c-euro">0 €</b>incassati</div>
       </div>
+      <section class="torta-box" aria-labelledby="t-torta">
+        <h2 id="t-torta">🍽️ Cosa c'è nel menù</h2>
+        <div class="torta-riga">
+          <div class="torta" id="torta" role="img"></div>
+          <ul class="legenda" id="legenda"></ul>
+        </div>
+      </section>
       <div class="azioni-admin">
         <button type="button" id="aggiorna" class="bottone secondario">Aggiorna</button>
         <button type="button" id="csv" class="bottone secondario">Scarica CSV</button>
@@ -67,6 +74,31 @@
   }
 
   var inModifica = null;
+  var CATEGORIE = [
+    { k: 'antipasto', t: 'Antipasto', c: '#b08a45' },
+    { k: 'primo', t: 'Primo', c: '#8e2b30' },
+    { k: 'secondo', t: 'Secondo', c: '#2f6b55' },
+    { k: 'dolce', t: 'Dolce', c: '#c4637f' },
+    { k: 'bibita', t: 'Bibita', c: '#3f6e9a' },
+    { k: 'altro', t: 'Altro', c: '#8a6d5c' }
+  ];
+  var NESSUNA = { k: '', t: 'Da assegnare', c: '#e4d6c3' };
+  function cat(k) { return CATEGORIE.find(function (c) { return c.k === k; }) || NESSUNA; }
+  function badge(k) { var c = cat(k); return k ? '<span class="cat-badge" style="--c:' + c.c + '">' + c.t + '</span>' : ''; }
+  function disegnaTorta() {
+    var tot = dati.length;
+    var voci = CATEGORIE.concat([NESSUNA]).map(function (c) {
+      return { c: c, n: dati.filter(function (d) { return (d.categoria || '') === c.k; }).length };
+    }).filter(function (v) { return v.n; });
+    var acc = 0;
+    $('torta').style.background = tot ? 'conic-gradient(' + voci.map(function (v) {
+      var da = acc / tot * 360; acc += v.n; return v.c.c + ' ' + da + 'deg ' + (acc / tot * 360) + 'deg';
+    }).join(',') + ')' : NESSUNA.c;
+    $('torta').setAttribute('aria-label', tot ? voci.map(function (v) { return v.c.t + ' ' + Math.round(v.n / tot * 100) + '%'; }).join(', ') : 'Nessun iscritto');
+    $('legenda').innerHTML = tot ? voci.map(function (v) {
+      return '<li><i style="background:' + v.c.c + '"></i><span>' + v.c.t + '</span><b>' + Math.round(v.n / tot * 100) + '%</b><small>' + v.n + '</small></li>';
+    }).join('') : '<li class="vuoto">Ancora nessun iscritto.</li>';
+  }
   function testoPorta(d) { return d.porta != null ? d.porta : (d.haPreferenza ? d.preferenza : ''); }
   function bloccoPorta(d) {
     var t = testoPorta(d);
@@ -74,12 +106,15 @@
     if (inModifica === d.id) {
       return '<div class="porta modifica-aperta"><label for="porta-' + esc(d.id) + '">Cosa porta</label>' +
         '<textarea id="porta-' + esc(d.id) + '" maxlength="500" placeholder="Es. pasta al forno">' + esc(t) + '</textarea>' +
+        '<fieldset class="cat-scelta"><legend>Portata</legend>' + CATEGORIE.map(function (c) {
+          return '<label style="--c:' + c.c + '"><input type="radio" name="cat-' + esc(d.id) + '" value="' + c.k + '"' + (d.categoria === c.k ? ' checked' : '') + '><span>' + c.t + '</span></label>';
+        }).join('') + '</fieldset>' +
         '<div class="azioni-porta"><button type="button" class="salva-porta" data-id="' + esc(d.id) + '">Salva</button>' +
         '<button type="button" class="annulla-porta">Annulla</button></div>' + voleva + '</div>';
     }
     var cambiato = d.porta != null && !(d.haPreferenza && d.porta === d.preferenza);
     return '<div class="porta"><div class="porta-testo"><span class="porta-et">Porta</span>' +
-      (t ? '<span>' + esc(t) + '</span>' : '<span class="da-assegnare">Da assegnare</span>') + '</div>' +
+      (t ? '<span>' + esc(t) + '</span>' : '<span class="da-assegnare">Da assegnare</span>') + badge(d.categoria) + '</div>' +
       '<button type="button" class="modifica-porta" data-id="' + esc(d.id) + '">Modifica</button>' +
       (cambiato ? voleva : (d.haPreferenza ? '' : voleva)) + '</div>';
   }
@@ -88,6 +123,7 @@
     $('c-pref').textContent = dati.filter(function (d) { return d.haPreferenza; }).length;
     var pagati = dati.filter(function (d) { return d.pagato; }).length;
     $('c-euro').textContent = pagati * 5 + ' / ' + dati.length * 5 + ' €';
+    disegnaTorta();
     $('righe').innerHTML = dati.length ? dati.map(function (d, i) {
       return '<li' + (d.pagato ? ' class="pagato"' : '') + '><div class="riga1"><span class="num">' + (i + 1) + '</span><b>' + esc(d.nome) + '</b>' +
         '<button class="elimina" data-id="' + esc(d.id) + '" aria-label="Elimina ' + esc(d.nome) + '">Elimina</button></div>' +
@@ -134,8 +170,8 @@
   $('esci').addEventListener('click', esci);
   $('csv').addEventListener('click', function () {
     var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
-    var csv = ['Nome;Porta;Preferenza indicata;Cosa voleva portare;Pagato;Iscritto il'].concat(dati.map(function (d) {
-      return [q(d.nome), q(testoPorta(d)), q(d.haPreferenza ? 'Sì' : 'No'), q(d.preferenza), q(d.pagato ? 'Sì' : 'No'), q(data(d.data))].join(';');
+    var csv = ['Nome;Porta;Portata;Preferenza indicata;Cosa voleva portare;Pagato;Iscritto il'].concat(dati.map(function (d) {
+      return [q(d.nome), q(testoPorta(d)), q(d.categoria ? cat(d.categoria).t : ''), q(d.haPreferenza ? 'Sì' : 'No'), q(d.preferenza), q(d.pagato ? 'Sì' : 'No'), q(data(d.data))].join(';');
     })).join('\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -149,11 +185,12 @@
     if (sv) {
       var y = dati.find(function (z) { return z.id === sv.dataset.id; }); if (!y) return;
       var nuovo = document.getElementById('porta-' + y.id).value.trim();
+      var sc = document.querySelector('input[name="cat-' + CSS.escape(y.id) + '"]:checked');
       var precedente = y.porta;
       sv.disabled = true; sv.textContent = 'Salvo…';
       try {
-        var r = await chiama({ azione: 'porta', id: y.id, testo: nuovo });
-        y.porta = r.porta; inModifica = null; disegna(); $('msg-reg').textContent = 'Salvato: ' + y.nome + '.';
+        var r = await chiama({ azione: 'porta', id: y.id, testo: nuovo, categoria: sc ? sc.value : '' });
+        y.porta = r.porta; y.categoria = r.categoria || ''; inModifica = null; disegna(); $('msg-reg').textContent = 'Salvato: ' + y.nome + '.';
       } catch (err) { y.porta = precedente; sv.disabled = false; sv.textContent = 'Salva'; $('msg-reg').textContent = 'Non sono riuscito a salvare. Riprova.'; }
       return;
     }

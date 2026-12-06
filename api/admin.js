@@ -15,6 +15,8 @@ function leggiBody(req) {
   return b && typeof b === 'object' ? b : {};
 }
 
+const CATEGORIE = ['antipasto', 'primo', 'secondo', 'dolce', 'bibita', 'altro'];
+
 const chiavePagato = (id) => 'pagati/' + id.slice('iscrizioni/'.length);
 const base = (id) => id.slice('iscrizioni/'.length, -'.json'.length);
 const cartellaPorta = (id) => 'porta/' + base(id) + '/';
@@ -52,13 +54,13 @@ async function tutte() {
       const r = await fetch(b.url, { cache: 'no-store' });
       if (!r.ok) return null;
       const d = await r.json();
-      let testoPorta = null;
+      let testoPorta = null, categoria = '';
       const pb = porta.get(base(b.pathname));
       if (pb) {
         const rp = await fetch(pb.url, { cache: 'no-store' });
-        if (rp.ok) testoPorta = String((await rp.json()).testo || '');
+        if (rp.ok) { const jp = await rp.json(); testoPorta = String(jp.testo || ''); categoria = CATEGORIE.includes(jp.categoria) ? jp.categoria : ''; }
       }
-      return { id: b.pathname, porta: testoPorta, pagato: pagati.has(chiavePagato(b.pathname)), nome: d.nome, haPreferenza: !!d.haPreferenza, preferenza: d.preferenza || '', data: d.data || b.uploadedAt };
+      return { id: b.pathname, porta: testoPorta, categoria, pagato: pagati.has(chiavePagato(b.pathname)), nome: d.nome, haPreferenza: !!d.haPreferenza, preferenza: d.preferenza || '', data: d.data || b.uploadedAt };
     } catch { return null; }
   }));
   return righe.filter(Boolean).sort((a, b) => String(a.data).localeCompare(String(b.data)));
@@ -82,14 +84,15 @@ export default async function handler(req, res) {
     if (body.azione === 'porta') {
       if (!idValido) return res.status(400).json({ error: 'ID non valido' });
       const testo = String(body.testo ?? '').trim().slice(0, 500);
+      const categoria = CATEGORIE.includes(body.categoria) ? body.categoria : '';
       const vecchi = await elenco(cartellaPorta(id));
-      if (testo) {
-        await put(cartellaPorta(id) + Date.now() + '.json', JSON.stringify({ testo, data: new Date().toISOString() }), {
+      if (testo || categoria) {
+        await put(cartellaPorta(id) + Date.now() + '.json', JSON.stringify({ testo, categoria, data: new Date().toISOString() }), {
           access: 'public', addRandomSuffix: true, contentType: 'application/json',
         });
       }
       if (vecchi.length) await del(vecchi.map((b) => b.url));
-      return res.status(200).json({ ok: true, porta: testo || null });
+      return res.status(200).json({ ok: true, porta: testo || categoria ? testo : null, categoria });
     }
 
     if (body.azione === 'elimina' || body.azione === 'pagato') {
